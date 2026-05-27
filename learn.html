@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn Backgammon</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    .learn-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+    .learn-text-col { min-width: 0; }
+    .learn-board-col {
+      position: sticky;
+      top: 24px;
+    }
+    @media (max-width: 760px) {
+      .learn-layout { grid-template-columns: 1fr; }
+      .learn-board-col { position: static; }
+    }
+    .learn-canvas-wrap {
+      width: 100%;
+      aspect-ratio: 5/3;
+      position: relative;
+    }
+    #learnCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+    }
+    .learn-dice-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      min-height: 52px;
+      align-items: center;
+    }
+    .learn-feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: rgba(188,108,37,0.08);
+      border-left: 3px solid var(--c-primary);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+      color: var(--c-text);
+      line-height: 1.55;
+      min-height: 36px;
+    }
+  </style>
+</head>
+<body class="learn-body">
+
+  <!-- Header -->
+  <header class="learn-header">
+    <a href="index.html" class="learn-back">← back</a>
+    <div class="learn-progress-bar">
+      <div class="learn-progress-fill" id="learnProgressFill" style="width:0%"></div>
+    </div>
+    <span class="learn-step-count" id="learnStepCount">1 / 9</span>
+    <button class="icon-btn" onclick="toggleTheme()" id="themeToggle">
+      <span class="theme-icon">☀️</span>
+    </button>
+  </header>
+
+  <main class="learn-main">
+    <div class="learn-layout">
+
+      <!-- Left: step text content -->
+      <div class="learn-text-col">
+
+        <!-- Step 0 -->
+        <div class="learn-step active" id="step-0">
+          <span class="step-tag">introduction</span>
+          <h1 class="step-title">welcome to backgammon</h1>
+          <p class="step-body">
+            Backgammon is one of the oldest board games in the world — over 5,000 years old. Two players race 15 checkers around the board and try to be the first to bear them all off. It blends strategy with the excitement of dice.
+          </p>
+          <div class="callout">
+            This interactive tutorial walks you through every rule. You'll be ready to play in under 5 minutes.
+          </div>
+        </div>
+
+        <!-- Step 1 -->
+        <div class="learn-step" id="step-1">
+          <span class="step-tag">the board</span>
+          <h1 class="step-title">meet the board</h1>
+          <p class="step-body">
+            The board has 24 narrow triangles called <strong>points</strong>, numbered 1–24. The bar in the middle separates the two halves.
+          </p>
+          <ul class="rule-list">
+            <li>Points <strong>1–6</strong>: White's home board (bottom right)</li>
+            <li>Points <strong>7–12</strong>: White's outer board (bottom left)</li>
+            <li>Points <strong>13–18</strong>: Black's outer board (top left)</li>
+            <li>Points <strong>19–24</strong>: Black's home board (top right)</li>
+          </ul>
+          <div class="hint-bubble">Numbers are shown along the board edges</div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="learn-step" id="step-2">
+          <span class="step-tag">starting position</span>
+          <h1 class="step-title">where do the pieces start?</h1>
+          <p class="step-body">
+            Each player has 15 checkers in a fixed starting position. <strong>White</strong> moves from point 24 toward 1. <strong>Black</strong> moves from point 1 toward 24 — opposite directions.
+          </p>
+          <div class="learn-actions">
+            <button class="learn-action-btn" onclick="learnAction('showStart')">show starting position</button>
+          </div>
+          <div class="hint-bubble">Click the button to set up the board</div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="learn-step" id="step-3">
+          <span class="step-tag">dice</span>
+          <h1 class="step-title">rolling the dice</h1>
+          <p class="step-body">
+            On your turn you roll two dice. Each die gives you one move — use them in any order. Roll <strong>doubles</strong> (e.g. 4-4) and you get <em>four</em> moves of that value instead of two!
+          </p>
+          <div class="learn-actions">
+            <button class="learn-action-btn" onclick="learnAction('learnRoll')">roll the dice</button>
+          </div>
+          <div class="hint-bubble">Try rolling a few times to see the dice in action</div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="learn-step" id="step-4">
+          <span class="step-tag">moving</span>
+          <h1 class="step-title">how to move a checker</h1>
+          <p class="step-body">
+            Move a checker forward by the exact number on one die. You <strong>cannot</strong> land on a point with 2 or more opponent checkers — that point is <em>blocked</em>.
+          </p>
+          <div class="learn-actions">
+            <button class="learn-action-btn" onclick="learnAction('learnMove')">set up a move</button>
+          </div>
+          <div class="hint-bubble">Click a highlighted checker, then click a glowing target to move it</div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="learn-step" id="step-5">
+          <span class="step-tag">hitting</span>
+          <h1 class="step-title">hitting a blot</h1>
+          <p class="step-body">
+            A <strong>blot</strong> is a single checker sitting alone. If you land on an opponent's blot, it gets <em>hit</em> and sent to the bar. The hit player must re-enter before making any other moves.
+          </p>
+          <div class="learn-actions">
+            <button class="learn-action-btn" onclick="learnAction('learnHit')">set up a hit</button>
+          </div>
+          <div class="hint-bubble">Click the white checker on point 8 — it can hit the black blot on point 5!</div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="learn-step" id="step-6">
+          <span class="step-tag">the bar</span>
+          <h1 class="step-title">entering from the bar</h1>
+          <p class="step-body">
+            To re-enter from the bar, land on an open point in the opponent's home board. White enters on points 19–24; black enters on points 1–6. You <strong>must</strong> enter all bar checkers before moving others.
+          </p>
+          <div class="learn-actions">
+            <button class="learn-action-btn" onclick="learnAction('learnEnter')">set up bar entry</button>
+          </div>
+          <div class="hint-bubble">Click the bar area to select white's checkers, then click a valid target</div>
+        </div>
+
+        <!-- Step 7 -->
+        <div class="learn-step" id="step-7">
+          <span class="step-tag">bearing off</span>
+          <h1 class="step-title">bearing off to win</h1>
+          <p class="step-body">
+            Once all 15 of your checkers are in your home board, you can start <strong>bearing off</strong> — removing them from the game. Click the glowing off strip when a bearing-off move is available. First to remove all 15 wins!
+          </p>
+          <div class="learn-actions">
+            <button class="learn-action-btn" onclick="learnAction('learnBearOff')">try bearing off</button>
+          </div>
+          <div class="hint-bubble">All white checkers are home — click one, then click the glowing off strip</div>
+        </div>
+
+        <!-- Step 8 -->
+        <div class="learn-step" id="step-8">
+          <span class="step-tag">strategy</span>
+          <h1 class="step-title">quick tips before you play</h1>
+          <p class="step-body">You've learned the rules. Keep these in mind:</p>
+          <ul class="rule-list">
+            <li>Build <strong>primes</strong> — 2+ checkers in a row block your opponent.</li>
+            <li>Cover your blots quickly so they don't get hit.</li>
+            <li>A checker stuck on the bar is a big setback.</li>
+            <li>Spread checkers efficiently to bear off fast.</li>
+            <li>Doubles are powerful — they come roughly 1 in 6 rolls.</li>
+          </ul>
+          <div class="callout">
+            Enable <strong>Hints</strong> on the game page to see your valid moves highlighted after every roll — great while you're still learning!
+          </div>
+          <div class="learn-actions" style="margin-top:20px">
+            <a href="game.html" class="learn-action-btn" style="text-decoration:none;display:inline-block">play your first game →</a>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="step-nav">
+          <button class="nav-btn" id="prevBtn" onclick="prevStep()" disabled>← prev</button>
+          <button class="nav-btn primary" id="nextBtn" onclick="nextStep()">next →</button>
+        </div>
+      </div>
+
+      <!-- Right: shared interactive board -->
+      <div class="learn-board-col">
+        <div class="learn-canvas-wrap">
+          <canvas id="learnCanvas"></canvas>
+        </div>
+        <div class="learn-dice-row" id="learnDiceDisplay"></div>
+        <div class="learn-feedback" id="learnFeedback">
+          the board above is interactive — try clicking on it
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/learn-app.js"></script>
+</body>
+</html>

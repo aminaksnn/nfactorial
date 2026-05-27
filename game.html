@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Play — Backgammon</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="game-body">
+
+  <!-- Header -->
+  <header class="game-header">
+    <a href="index.html" class="header-brand">backgammon</a>
+
+    <div class="header-actions">
+      <button class="icon-btn" onclick="toggleTheme()" data-tip="toggle theme" id="themeToggle">
+        <span class="theme-icon">☀️</span>
+      </button>
+      <button class="hint-btn" id="hintBtn" onclick="toggleHints()">hints off</button>
+      <div class="user-chip" id="userChip">
+        <div class="user-avatar">?</div>
+        <span>guest</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="game-content">
+    <!-- Sidebar -->
+    <aside class="game-sidebar">
+      <!-- Tabs -->
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-tab="game" onclick="selectTab('game')">game</button>
+        <button class="sidebar-tab" data-tab="stats" onclick="selectTab('stats')">stats</button>
+        <button class="sidebar-tab" data-tab="history" onclick="selectTab('history')">history</button>
+      </div>
+
+      <!-- Game tab -->
+      <div class="tab-panel active" id="tab-game">
+        <!-- Players -->
+        <div class="sidebar-section">
+          <p class="sidebar-title">players</p>
+          <div class="player-card" data-color="white">
+            <div class="player-checker white"></div>
+            <div class="player-info">
+              <div class="player-name" id="playerWhiteName">You</div>
+              <div class="player-off" id="playerWhiteOff">0 off</div>
+            </div>
+          </div>
+          <div class="player-card" data-color="black">
+            <div class="player-checker black"></div>
+            <div class="player-info">
+              <div class="player-name" id="playerBlackName">AI</div>
+              <div class="player-off" id="playerBlackOff">0 off</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dice -->
+        <div class="sidebar-section">
+          <p class="sidebar-title">dice</p>
+          <div class="dice-area" id="diceArea">
+            <div class="die-face">⚀</div>
+            <div class="die-face">⚀</div>
+          </div>
+          <button class="roll-btn" id="rollBtn" onclick="onRollClick()" style="margin-top:12px;width:100%">
+            roll dice
+          </button>
+        </div>
+
+        <!-- Mode -->
+        <div class="sidebar-section">
+          <p class="sidebar-title">game mode</p>
+          <div class="mode-picker">
+            <button class="mode-option selected" data-mode="ai" onclick="selectMode('ai')">
+              <span class="mode-icon">🤖</span>
+              <div class="mode-text">
+                <span class="mode-name">vs AI</span>
+                <span class="mode-desc">play against the computer</span>
+              </div>
+            </button>
+            <button class="mode-option" data-mode="2p" onclick="selectMode('2p')">
+              <span class="mode-icon">👥</span>
+              <div class="mode-text">
+                <span class="mode-name">2 players</span>
+                <span class="mode-desc">pass &amp; play locally</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="diff-row" id="diffRow">
+            <button class="diff-btn" data-diff="easy" onclick="selectDiff('easy')">easy</button>
+            <button class="diff-btn active" data-diff="medium" onclick="selectDiff('medium')">medium</button>
+            <button class="diff-btn" data-diff="hard" onclick="selectDiff('hard')">hard</button>
+          </div>
+
+          <button class="start-game-btn" onclick="startNewGame()">new game</button>
+        </div>
+      </div>
+
+      <!-- Stats tab -->
+      <div class="tab-panel" id="tab-stats">
+        <div class="sidebar-section">
+          <p class="sidebar-title">your record</p>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <div class="stat-value" id="statWins">—</div>
+              <div class="stat-label">wins</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="statLosses">—</div>
+              <div class="stat-label">losses</div>
+            </div>
+            <div class="stat-box" style="grid-column:1/-1">
+              <div class="stat-value" id="statRate">—</div>
+              <div class="stat-label">win rate</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <p class="sidebar-title">account</p>
+          <button class="start-game-btn" onclick="openAuth('login')" id="signInBtn">sign in to save</button>
+          <button class="start-game-btn" onclick="signOut()" id="signOutBtn" style="display:none;background:var(--c-surface2);color:var(--c-text);border:1px solid var(--c-border)">sign out</button>
+        </div>
+      </div>
+
+      <!-- History tab -->
+      <div class="tab-panel" id="tab-history">
+        <div class="sidebar-section">
+          <p class="sidebar-title">recent games</p>
+          <div class="history-list" id="historyList">
+            <p style="color:var(--c-text-muted);font-size:0.82rem">no games yet</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Board area -->
+    <main class="game-center">
+      <div class="board-wrapper">
+        <canvas id="gameCanvas"></canvas>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-dot"></div>
+        <span id="gameStatus">choose a game mode and press start</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile bottom bar -->
+  <div class="mobile-bottom-bar">
+    <div class="mobile-dice-area" id="mobDiceArea">
+      <div class="mobile-die">⚀</div>
+      <div class="mobile-die">⚀</div>
+    </div>
+    <button class="mobile-roll-btn" id="mobRollBtn" onclick="onRollClick()">roll</button>
+    <button class="icon-btn" onclick="startNewGame()">↺</button>
+    <button class="icon-btn" onclick="toggleHints()">💡</button>
+  </div>
+
+  <!-- Win overlay -->
+  <div class="win-overlay" id="winOverlay" style="display:none">
+    <div class="win-card">
+      <div class="win-trophy" id="winTrophy">🏆</div>
+      <h2 class="win-title" id="winTitle">You Win!</h2>
+      <p class="win-sub" id="winSub">All 15 checkers beared off!</p>
+      <div class="win-actions">
+        <button class="win-btn-primary" onclick="winOverlay.style.display='none'; startNewGame()">play again</button>
+        <button class="win-btn-secondary" onclick="winOverlay.style.display='none'">review board</button>
+        <a href="index.html" style="text-align:center;font-size:0.85rem;color:var(--c-text-muted);text-decoration:none;padding:8px">back to home</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-overlay" id="authModal" style="display:none">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeAuthModal()">✕</button>
+      <h2 class="modal-title" id="authTitle">sign in</h2>
+      <div id="authError" class="auth-error" style="display:none"></div>
+      <form class="auth-form" onsubmit="handleAuth(event)">
+        <div class="field-group" id="nameGroup" style="display:none">
+          <label class="field-label">name</label>
+          <input class="field-input" type="text" id="authName" placeholder="your name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">email</label>
+          <input class="field-input" type="email" id="authEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label">password</label>
+          <input class="field-input" type="password" id="authPassword" placeholder="••••••••" required />
+        </div>
+        <button class="submit-btn" type="submit" id="authSubmitBtn">sign in</button>
+      </form>
+      <p class="auth-switch">
+        <span id="authSwitchText">don't have an account?</span>
+        <button class="auth-link" onclick="switchAuthMode()" id="authSwitchBtn">register</button>
+      </p>
+    </div>
+  </div>
+
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game-app.js"></script>
+</body>
+</html>

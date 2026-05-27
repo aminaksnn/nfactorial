@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backgammon</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+</head>
+<body class="landing-body">
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+    <span class="theme-icon">☀️</span>
+  </button>
+
+  <main class="landing-main">
+    <div class="landing-card">
+      <div class="dice-decoration">
+        <div class="die die-1">⚄</div>
+        <div class="die die-2">⚂</div>
+      </div>
+
+      <h1 class="landing-title">want backgammon<br /><em>a bit?</em></h1>
+      <p class="landing-subtitle">an ancient game, a fresh feel</p>
+
+      <div class="experience-form">
+        <p class="form-question">have you played before?</p>
+        <div class="form-options">
+          <button class="option-btn option-yes" onclick="startGame()">
+            <span class="option-icon">♟</span>
+            <span class="option-label">yes, let's play</span>
+            <span class="option-desc">jump straight to the board</span>
+          </button>
+          <button class="option-btn option-no" onclick="startLearn()">
+            <span class="option-icon">✦</span>
+            <span class="option-label">never tried it</span>
+            <span class="option-desc">show me how it works</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="auth-strip">
+        <span class="auth-text">already have an account?</span>
+        <button class="auth-link" onclick="openAuth('login')">sign in</button>
+        <span class="auth-sep">·</span>
+        <button class="auth-link" onclick="openAuth('register')">register</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Auth Modal -->
+  <div class="modal-overlay" id="authModal" style="display:none">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeAuth()">✕</button>
+      <h2 class="modal-title" id="authTitle">sign in</h2>
+
+      <div id="authError" class="auth-error" style="display:none"></div>
+
+      <form class="auth-form" id="authForm" onsubmit="handleAuth(event)">
+        <div class="field-group" id="nameGroup" style="display:none">
+          <label class="field-label">name</label>
+          <input class="field-input" type="text" id="authName" placeholder="your name" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">email</label>
+          <input class="field-input" type="email" id="authEmail" placeholder="you@example.com" required />
+        </div>
+        <div class="field-group">
+          <label class="field-label">password</label>
+          <input class="field-input" type="password" id="authPassword" placeholder="••••••••" required />
+        </div>
+        <button class="submit-btn" type="submit" id="authSubmitBtn">sign in</button>
+      </form>
+
+      <p class="auth-switch">
+        <span id="authSwitchText">don't have an account?</span>
+        <button class="auth-link" onclick="switchAuthMode()" id="authSwitchBtn">register</button>
+      </p>
+    </div>
+  </div>
+
+  <script src="js/supabase.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let authMode = 'login';
+
+    function startGame() {
+      window.location.href = 'game.html';
+    }
+
+    function startLearn() {
+      window.location.href = 'learn.html';
+    }
+
+    function openAuth(mode) {
+      authMode = mode;
+      updateAuthMode();
+      document.getElementById('authModal').style.display = 'flex';
+    }
+
+    function closeAuth() {
+      document.getElementById('authModal').style.display = 'none';
+      document.getElementById('authError').style.display = 'none';
+    }
+
+    function switchAuthMode() {
+      authMode = authMode === 'login' ? 'register' : 'login';
+      updateAuthMode();
+    }
+
+    function updateAuthMode() {
+      const isLogin = authMode === 'login';
+      document.getElementById('authTitle').textContent = isLogin ? 'sign in' : 'create account';
+      document.getElementById('authSubmitBtn').textContent = isLogin ? 'sign in' : 'create account';
+      document.getElementById('authSwitchText').textContent = isLogin ? "don't have an account?" : 'already have one?';
+      document.getElementById('authSwitchBtn').textContent = isLogin ? 'register' : 'sign in';
+      document.getElementById('nameGroup').style.display = isLogin ? 'none' : 'block';
+    }
+
+    async function handleAuth(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('authError');
+      errEl.style.display = 'none';
+      const email = document.getElementById('authEmail').value;
+      const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value;
+
+      try {
+        if (authMode === 'login') {
+          await signIn(email, password);
+        } else {
+          await signUp(email, password, name);
+        }
+        closeAuth();
+        window.location.href = 'game.html';
+      } catch (err) {
+        errEl.textContent = err.message || 'something went wrong';
+        errEl.style.display = 'block';
+      }
+    }
+
+    // Theme
+    const themeToggle = document.getElementById('themeToggle');
+    const saved = localStorage.getItem('bgTheme') || 'light';
+    document.documentElement.setAttribute('data-theme', saved);
+    themeToggle.querySelector('.theme-icon').textContent = saved === 'dark' ? '🌙' : '☀️';
+
+    themeToggle.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('bgTheme', next);
+      themeToggle.querySelector('.theme-icon').textContent = next === 'dark' ? '🌙' : '☀️';
+    });
+  </script>
+</body>
+</html>
